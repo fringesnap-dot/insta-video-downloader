@@ -1,26 +1,96 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Baixar vídeo do Instagram</title>
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="Baixe vídeos de publicações públicas do Instagram.">
+  <title>InstaSave — baixar vídeos</title>
   <style>
-    *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#10131b;color:#f5f6fa;font-family:Arial,sans-serif}
-    main{width:min(100%,520px);background:#1b2030;padding:32px;border-radius:20px;box-shadow:0 18px 60px #0006}
-    h1{margin:0 0 10px;font-size:27px} p{color:#b9c0d0;line-height:1.5}
-    input{width:100%;padding:15px;border-radius:10px;border:1px solid #3b4358;background:#111622;color:white;font-size:16px;margin:12px 0}
-    button{width:100%;padding:15px;border:0;border-radius:10px;background:#d84b83;color:white;font-weight:bold;font-size:16px;cursor:pointer}
-    button:hover{filter:brightness(1.1)} .msg{background:#42283a;padding:12px;border-radius:9px;color:#ffd8e8;margin:12px 0}
-    small{display:block;margin-top:18px;color:#8e97aa;line-height:1.5}
+    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2c;--muted:#9aa8bd;--text:#f5f7ff;--pink:#f05b9b;--violet:#9275ff;--line:rgba(255,255,255,.1)}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px 18px;display:grid;place-items:center;background:radial-gradient(ellipse at 15% 10%,rgba(146,117,255,.22),transparent 35%),radial-gradient(ellipse at 90% 85%,rgba(240,91,155,.16),transparent 35%),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+    .shell{width:min(100%,590px)}
+    .brand{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 auto 22px;font-size:14px;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:#dce3f4}
+    .brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 8px 28px #a35bce55;font-size:19px}
+    main{position:relative;overflow:hidden;padding:clamp(25px,6vw,44px);border:1px solid var(--line);border-radius:27px;background:linear-gradient(145deg,rgba(22,32,53,.97),rgba(14,20,35,.97));box-shadow:0 28px 90px #0008}
+    main:before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--pink),var(--violet),transparent)}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid #ffffff18;border-radius:999px;background:#ffffff08;color:#c6b8ff;font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+    .dot{width:7px;height:7px;border-radius:50%;background:#7fe0b0;box-shadow:0 0 12px #7fe0b0}
+    h1{margin:19px 0 10px;font-size:clamp(30px,7vw,43px);line-height:1.08;letter-spacing:-.045em}
+    h1 span{background:linear-gradient(90deg,#ff83b4,#ad9aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .intro{max-width:430px;margin:0 0 27px;color:var(--muted);font-size:15px;line-height:1.65}
+    label{display:block;margin:0 0 9px;color:#dce3f4;font-size:13px;font-weight:700}
+    .input-wrap{position:relative}
+    input{width:100%;height:58px;padding:0 17px;border:1px solid #ffffff20;border-radius:14px;outline:none;background:#080e1b;color:white;font-size:15px;transition:border .2s,box-shadow .2s}
+    input::placeholder{color:#65728a}
+    input:focus{border-color:#ad8cff;box-shadow:0 0 0 4px #9275ff20}
+    button{width:100%;min-height:58px;margin-top:13px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;background:linear-gradient(100deg,#ed5b9c,#9474ff);color:white;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 10px 28px #a45fce35;transition:transform .18s,filter .18s}
+    button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+    button:disabled{opacity:.75;cursor:wait;transform:none}
+    .arrow{font-size:19px}
+    .msg{margin:0 0 18px;padding:13px 15px;border:1px solid #ff8b9b55;border-radius:12px;background:#ff647d13;color:#ffc5ce;font-size:13px;line-height:1.5}
+    .progress{display:none;margin-top:18px;padding:14px;border:1px solid #ffffff15;border-radius:13px;background:#ffffff08}
+    .progress.active{display:block}
+    .progress-top{display:flex;align-items:center;gap:10px;color:#e6e9f6;font-size:13px;font-weight:650}
+    .spinner{width:16px;height:16px;border:2px solid #ffffff35;border-top-color:#ff83b4;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+    .track{height:5px;margin-top:12px;overflow:hidden;border-radius:99px;background:#ffffff16}
+    .bar{width:35%;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pink),var(--violet));animation:travel 1.35s ease-in-out infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}@keyframes travel{0%{transform:translateX(-110%)}100%{transform:translateX(310%)}}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:27px;padding-top:22px;border-top:1px solid var(--line)}
+    .step{display:flex;align-items:center;gap:8px;color:#9eabc0;font-size:12px}
+    .step-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:9px;background:#ffffff0c;color:#d7c8ff;font-size:13px}
+    .foot{margin:17px 5px 0;color:#748198;font-size:11px;line-height:1.6;text-align:center}
+    @media(max-width:430px){body{padding:18px 13px}.steps{grid-template-columns:1fr;gap:9px}.step{font-size:13px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
-<body><main>
-  <h1>Baixar vídeo do Instagram</h1>
-  <p>Cole o link de um Reel ou publicação pública para tentar baixar o vídeo.</p>
-  {% with messages = get_flashed_messages() %}{% for message in messages %}<div class="msg">{{ message }}</div>{% endfor %}{% endwith %}
-  <form method="post" action="/download">
-    <input type="url" name="url" placeholder="https://www.instagram.com/reel/..." required>
-    <button type="submit">Baixar vídeo</button>
-  </form>
-  <small>Use apenas conteúdos que você tenha direito ou autorização para salvar. Publicações privadas e links restritos não são suportados. A disponibilidade depende das limitações do Instagram.</small>
-</main></body></html>
+<body>
+  <div class="shell">
+    <div class="brand"><span class="brand-mark">↓</span> INSTASAVE</div>
+    <main>
+      <div class="eyebrow"><span class="dot"></span> simples e direto</div>
+      <h1>Seu vídeo, <span>salvo.</span></h1>
+      <p class="intro">Cole o link de um Reel ou de uma publicação pública do Instagram. A gente prepara o arquivo para você baixar.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="msg" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <form id="download-form" method="post" action="/download">
+        <label for="video-url">Link da publicação</label>
+        <div class="input-wrap">
+          <input id="video-url" type="url" name="url" placeholder="https://www.instagram.com/reel/..." autocomplete="url" required>
+        </div>
+        <button id="download-button" type="submit"><span class="button-label">Baixar vídeo</span><span class="arrow" aria-hidden="true">↗</span></button>
+      </form>
+
+      <div class="progress" id="progress" role="status" aria-live="polite">
+        <div class="progress-top"><span class="spinner" aria-hidden="true"></span><span id="progress-text">Conectando ao Instagram e preparando o vídeo…</span></div>
+        <div class="track"><div class="bar"></div></div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><span class="step-icon">↗</span> Cole o link</div>
+        <div class="step"><span class="step-icon">✦</span> Prepare o vídeo</div>
+        <div class="step"><span class="step-icon">↓</span> Baixe o arquivo</div>
+      </div>
+    </main>
+    <p class="foot">Funciona com publicações públicas. Não use para salvar conteúdo sem autorização. O Instagram pode limitar o acesso a alguns vídeos.</p>
+  </div>
+  <script>
+    const form = document.getElementById('download-form');
+    const button = document.getElementById('download-button');
+    const progress = document.getElementById('progress');
+    form.addEventListener('submit', () => {
+      if (!form.reportValidity()) return;
+      button.disabled = true;
+      button.querySelector('.button-label').textContent = 'Preparando…';
+      button.querySelector('.arrow').textContent = '';
+      progress.classList.add('active');
+    });
+  </script>
+</body>
+</html>
