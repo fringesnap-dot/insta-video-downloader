@@ -7,7 +7,7 @@ import yt_dlp
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret")
 
-INSTAGRAM_URL = re.compile(r"^https?://(www\\.)?instagram\\.com/(reel|reels|p|tv)/", re.I)
+INSTAGRAM_URL = re.compile(r"^https?://(www\.)?instagram\.com/(reel|reels|p|tv)/", re.I)
 
 @app.get("/")
 def index():
